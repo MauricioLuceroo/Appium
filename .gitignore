@@ -1,0 +1,42 @@
+# Maven
+target/
+*.jar
+*.war
+*.ear
+
+# IDE
+.idea/
+*.iml
+.classpath
+.project
+.settings/
+.vscode/
+.DS_Store
+
+# Logs
+*.log
+logs/
+appium.log
+
+# Appium & Android
+screenshots/
+videos/
+node_modules/
+
+# Test Reports (generados en CI/CD)
+allure-results/
+allure-report/
+test-results/
+
+# Emulator
+.android/
+emulator.log
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Temporal
+*.tmp
+*.temp
+~*
