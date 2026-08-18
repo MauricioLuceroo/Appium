@@ -12,8 +12,6 @@ public class PlaylistPage extends BasePage {
 	private final By confirmPlaylistButton = AppiumBy.androidUIAutomator("new UiSelector().textMatches(\"(?i)(create|ok|save)\")");
 
 	public void addFirstResultToPlaylist(String playlistName) {
-		click(addToPlaylistButton);
-
 		if (isDisplayed(createPlaylistButton)) {
 			click(createPlaylistButton);
 			sendKeys(playlistNameInput, playlistName);

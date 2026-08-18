@@ -8,9 +8,6 @@ public class ChannelPage extends BasePage {
     private final By channelName = By.id("org.schabi.newpipe:id/channel_name");
     private final By backButton = AppiumBy.accessibilityId("Navigate up");
 
-    public void clickChannelSuscribeButton() {
-        click(channelSubscribeButton);
-    }   
 
     public void clickBackButton() {
         click(backButton);

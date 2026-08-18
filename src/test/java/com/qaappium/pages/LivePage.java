@@ -1,11 +1,14 @@
 package com.qaappium.pages;
 
 import org.openqa.selenium.By;
-import org.openqa.selenium.Keys;
 
 import io.appium.java_client.AppiumBy;
+import io.appium.java_client.android.nativekey.AndroidKey;
+import io.appium.java_client.android.nativekey.KeyEvent;
 
 public class LivePage extends BasePage {
+    private static final int HOME_RECOVERY_MAX_ATTEMPTS = 5;
+
     private final By firstResult = AppiumBy.androidUIAutomator("new UiSelector().resourceId(\"org.schabi.newpipe:id/itemRoot\").instance(0)");
     private final By firstResultMoreOptions = By.xpath("(//*[@content-desc='More options'])[1]");
     private final By subscriptions = By.xpath("//android.widget.LinearLayout[@content-desc='Subscriptions']");
@@ -18,7 +21,7 @@ public class LivePage extends BasePage {
     private final By playlistsButton = AppiumBy.androidUIAutomator("new UiSelector().textContains(\"Playlist\")");
     private final By noResultsTitle = AppiumBy.androidUIAutomator("new UiSelector().textContains(\"No results\")");
     private final By noResultsDescription = AppiumBy.androidUIAutomator("new UiSelector().textContains(\"No videos\")");
-
+    private final By liveHeaderTitle = AppiumBy.androidUIAutomator("new UiSelector().textContains(\"LIVE\")");
 
     public VideoPlayerPage openFirstVideo() {
         click(firstResult);
@@ -35,7 +38,7 @@ public class LivePage extends BasePage {
     }
     public void searchVideo(String videoName) {
         sendKeys(searchInput, videoName);
-        driver.findElement(searchInput).sendKeys(Keys.ENTER);
+        driver.pressKey(new KeyEvent(AndroidKey.ENTER));
     }
 
     public void searchContent(String contentName) {
@@ -46,26 +49,19 @@ public class LivePage extends BasePage {
     public void closeVideo() {
         click(closeVideoButton);
     }
+
     public VideoPlayerPage openSecondVideo() {
         click(secondVideo);
         return new VideoPlayerPage();
     }
-    public boolean isLivePageDisplayed() {
-        try {
-            wait.untilVisible(searchButton);
-            return true;
-        } catch (Exception e) {
-            return false;
-        }
+    public void openFirstResultMoreOptions() {
+        clickFirstAvailable(firstResultMoreOptions);
     }
 
     public boolean isNoResultsMessageDisplayed() {
         return isAnyDisplayed(noResultsTitle, noResultsDescription);
     }
 
-    public void openFirstResultMoreOptions() {
-        clickFirstAvailable(firstResultMoreOptions);
-    }
 
     public SettingsPage openSettings() {
         click(hamburgerMenu);

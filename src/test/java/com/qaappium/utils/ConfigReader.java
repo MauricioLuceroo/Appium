@@ -6,53 +6,61 @@ import java.util.Properties;
 
 public class ConfigReader {
 
-    private static Properties properties;
+    private static final Properties PROPERTIES = loadProperties();
 
-    static {
-        loadProperties();
+    private ConfigReader() {
     }
 
-    private static void loadProperties() {
-        properties = new Properties();
-        try (InputStream input = ConfigReader.class
-                .getClassLoader()
-                .getResourceAsStream("config.properties")) {
-
+    private static Properties loadProperties() {
+        Properties props = new Properties();
+        try (InputStream input = ConfigReader.class.getClassLoader().getResourceAsStream("config.properties")) {
             if (input == null) {
-                throw new RuntimeException(
-                    "[ConfigReader] No se encontro config.properties en src/test/resources/"
+                throw new IllegalStateException(
+                    "[ConfigReader] No se encontro config.properties en src/test/resources/."
                 );
             }
-            properties.load(input);
-
+            props.load(input);
+            return props;
         } catch (IOException e) {
-            throw new RuntimeException("[ConfigReader] Error al leer config.properties: " + e.getMessage(), e);
+            throw new IllegalStateException("[ConfigReader] Error al leer config.properties: " + e.getMessage(), e);
         }
     }
 
     public static String get(String key) {
+        return getRequired(key);
+    }
+
+    public static String getRequired(String key) {
         String value = getOptional(key);
-        if (value == null || value.isBlank()) {
-            throw new RuntimeException(
-                "[ConfigReader] La propiedad '" + key + "' no esta definida en config.properties"
-            );
+        if (value == null) {
+            throw new IllegalStateException("[ConfigReader] Falta la propiedad requerida: '" + key + "'.");
         }
         return value;
     }
 
     public static String getOptional(String key) {
-        String value = properties.getProperty(key);
-        if (value == null || value.isBlank()) {
+        String value = PROPERTIES.getProperty(key);
+        if (value == null) {
             return null;
         }
-        return value.trim();
+        String normalized = value.trim();
+        return normalized.isEmpty() ? null : normalized;
     }
 
-    public static boolean getBoolean(String key, boolean defaultValue) {
+    public static int getInt(String key, int defaultValue) {
         String value = getOptional(key);
         if (value == null) {
             return defaultValue;
         }
-        return Boolean.parseBoolean(value);
+        try {
+            return Integer.parseInt(value);
+        } catch (NumberFormatException e) {
+            throw new IllegalStateException("[ConfigReader] La propiedad '" + key + "' debe ser numerica.", e);
+        }
+    }
+
+    public static boolean getBoolean(String key, boolean defaultValue) {
+        String value = getOptional(key);
+        return value == null ? defaultValue : Boolean.parseBoolean(value);
     }
 }

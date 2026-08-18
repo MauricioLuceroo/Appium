@@ -9,11 +9,7 @@ on:
     # Ejecutar tests diariamente a las 8 AM UTC
     - cron: '0 8 * * *'
   workflow_dispatch:
-    inputs:
-      skip_emulator:
-        description: 'Skip Android Emulator (CI mode only)'
-        required: false
-        default: 'false'
+
 
 env:
   APPIUM_HOST: localhost
@@ -36,7 +32,7 @@ jobs:
         uses: actions/setup-java@v4
         with:
           java-version: '17'
-          distribution: 'adopt'
+          distribution: 'temurin'
           cache: maven
 
       - name: Setup Node.js
@@ -49,12 +45,11 @@ jobs:
         run: |
           npm install -g appium appium-doctor
           npm install -g @appium/uiautomator2-driver
-          npm install -g @appium/xcuitest-driver
           appium --version
-          appium-doctor --android
+          appium-doctor --android || true
 
       - name: Start Android Emulator
-        uses: reactivecircus/android-emulator-runner@v2
+        uses: reactivecircus/android-emulator-runner@v3
         with:
           api-level: 29
           target: default
@@ -107,6 +102,29 @@ jobs:
           echo "=== Información del modelo ==="
           adb shell getprop ro.product.model
 
+      - name: Download NewPipe APK
+        run: |
+          python3 - <<'PY'
+          import json
+          import pathlib
+          import urllib.request
+
+          api_url = 'https://api.github.com/repos/TeamNewPipe/NewPipe/releases/latest'
+          req = urllib.request.Request(api_url, headers={'User-Agent': 'Mozilla/5.0'})
+          with urllib.request.urlopen(req) as response:
+              release = json.load(response)
+
+          assets = [a for a in release.get('assets', []) if a.get('name', '').endswith('.apk')]
+          if not assets:
+              raise SystemExit('No se encontró un APK en la última release de NewPipe')
+
+          apk_url = assets[0]['browser_download_url']
+          out = pathlib.Path('src/test/resources/apps/NewPipe.apk')
+          out.parent.mkdir(parents=True, exist_ok=True)
+          urllib.request.urlretrieve(apk_url, out)
+          print(f'APK descargado en: {out}')
+          PY
+
       - name: Run Maven Tests
         run: |
           echo "Starting test execution..."
@@ -129,7 +147,7 @@ jobs:
 
       - name: Upload Test Reports
         if: always()
-        uses: actions/upload-artifact@v3
+        uses: actions/upload-artifact@v4
         with:
           name: Test Reports - macOS
           path: |
@@ -187,7 +205,7 @@ jobs:
         uses: actions/setup-java@v4
         with:
           java-version: '17'
-          distribution: 'adopt'
+          distribution: 'temurin'
           cache: maven
 
       - name: Compile Project

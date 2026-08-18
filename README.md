@@ -29,7 +29,7 @@ src/test/
 | Campo | Valor |
 |-------|-------|
 | Package | `org.schabi.newpipe` |
-| Activity | `org.schabi.newpipe.main.MainActivity` |
+| Activity | `org.schabi.newpipe.MainActivity` |
 
 1. Instala NewPipe en el emulador (APK en [GitHub Releases](https://github.com/TeamNewPipe/NewPipe/releases) o F-Droid).
 2. Ajusta `src/test/resources/config.properties` (`deviceName`, `platformVersion`).

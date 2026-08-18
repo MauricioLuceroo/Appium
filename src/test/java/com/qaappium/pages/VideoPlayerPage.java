@@ -12,22 +12,20 @@ import io.appium.java_client.AppiumBy;
 
 
 public class VideoPlayerPage extends BasePage {
-    private final By fullScreenButton = AppiumBy.androidUIAutomator("new UiSelector().resourceId('org.schabi.newpipe:id/detail_duration_view')");
-    private final By playButton = AppiumBy.androidUIAutomator("new UiSelector().resourceId('org.schabi.newpipe:id/itemRoot').instance(3)");
-    private final By outFullScreen = AppiumBy.androidUIAutomator("new UiSelector().resourceId('org.schabi.newpipe:id/screenRotationButton')");
+    private final By playButton = AppiumBy.androidUIAutomator("new UiSelector().className(\"android.view.View\").instance(6)");
     private final By channelButton = By.id("org.schabi.newpipe:id/detail_uploader_root_layout");
 
     //Botones de velocidad de reproduccion
-    private final By playbackSpeedButton = By.id("org.schabi.newpipe:id/playbackSpeed");
+    private final By playbackSpeedButton = AppiumBy.androidUIAutomator("new UiSelector().resourceId(\"org.schabi.newpipe:id/playbackSpeed\")");
     private final By tempoSeekBar = By.id("org.schabi.newpipe:id/tempoSeekbar");
+    private final By addPlayListButton = By.id("org.schabi.newpipe:id/detail_controls_playlist_append");
+    private final By playListNameInput = By.id("org.schabi.newpipe:id/dialogEditText");
+    private final By createPlaylistButton = By.id("android:id/button1");
 
 
-    public void fullScreen() {
-        click(fullScreenButton);
-    }
-
-    public void outFullScreen(){
-        click(outFullScreen);
+    public void rotateLandscapeAndBackToPortrait() {
+        rotateToLandscape();
+        rotateToPortrait();
     }
 
     public ChannelPage openChannel() {
@@ -38,18 +36,23 @@ public class VideoPlayerPage extends BasePage {
     public void clickPlayButton() {
         click(playButton);
     }
-
-    public void sendVideoToBackground() {
-        driver.runAppInBackground(Duration.ofSeconds(2));
-        driver.activateApp("org.schabi.newpipe");
+    public void clickPlaylistButton() {
+        wait.untilClickable(addPlayListButton);
+        click(addPlayListButton);
     }
 
-    public void changePlaybackSpeedToFastMode() {
-        changePlaybackSpeed(0.45, 0.80);
+    public void addVideoToPlaylist() {
+        click(addPlayListButton);
+    }
+    public void createNewPlaylist(String playlistName) {
+        sendKeys(playListNameInput, playlistName);
+        click(createPlaylistButton);
     }
 
    public void changePlaybackSpeed(double startPercentage, double endPercentage) {
-    click(playbackSpeedButton);
+    wait.untilClickable(playButton);
+    clickPlayButton();
+    wait.untilClickable(playbackSpeedButton);
 
     // 1. Obtener la posición y tamaño de la barra
     Point location = driver.findElement(tempoSeekBar).getLocation();
@@ -77,6 +80,8 @@ public class VideoPlayerPage extends BasePage {
 
     driver.perform(Collections.singletonList(drag));
 }
-
+    public void changePlaybackSpeedToFastMode() {
+        changePlaybackSpeed(0.45, 0.80);
+    }
 
 }

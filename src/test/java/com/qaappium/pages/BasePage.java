@@ -1,8 +1,11 @@
 package com.qaappium.pages;
 
 import java.util.List;
+import java.time.Duration;
 
 import org.openqa.selenium.By;
+import org.openqa.selenium.ScreenOrientation;
+import org.openqa.selenium.support.ui.WebDriverWait;
 
 import com.qaappium.utils.DriverManager;
 import com.qaappium.utils.WaitHelper;
@@ -46,22 +49,21 @@ public abstract class BasePage {
     }
 
     protected boolean isAnyDisplayed(By... locators) {
-        for (By locator : locators) {
-            if (isDisplayed(locator)) {
-                return true;
-            }
+        try {
+            wait.untilAnyPresent(locators);
+            return true;
+        } catch (Exception e) {
+            return false;
         }
-        return false;
     }
 
     protected void clickFirstAvailable(By... locators) {
-        for (By locator : locators) {
-            if (isDisplayed(locator)) {
-                click(locator);
-                return;
-            }
-        }
-        throw new IllegalStateException("No se encontro ningun elemento disponible para hacer click");
+        By availableLocator = wait.untilAnyPresent(locators);
+        click(availableLocator);
+    }
+
+    protected boolean isPresent(By locator) {
+        return !driver.findElements(locator).isEmpty();
     }
 
     protected List findElements(By locator) {
@@ -70,6 +72,21 @@ public abstract class BasePage {
 
     protected void goBack() {
         driver.navigate().back();
+    }
+
+    protected void rotateToLandscape() {
+        driver.rotate(ScreenOrientation.LANDSCAPE);
+        waitForOrientation(ScreenOrientation.LANDSCAPE);
+    }
+
+    protected void rotateToPortrait() {
+        driver.rotate(ScreenOrientation.PORTRAIT);
+        waitForOrientation(ScreenOrientation.PORTRAIT);
+    }
+
+    private void waitForOrientation(ScreenOrientation expectedOrientation) {
+        WebDriverWait orientationWait = new WebDriverWait(driver, Duration.ofSeconds(2));
+        orientationWait.until(d -> driver.getOrientation() == expectedOrientation);
     }
 
 

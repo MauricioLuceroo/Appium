@@ -2,6 +2,7 @@ package com.qaappium.stepdefinitions;
 
 import com.qaappium.pages.LivePage;
 import com.qaappium.pages.PlaylistPage;
+import com.qaappium.pages.VideoPlayerPage;
 import io.cucumber.java.es.Entonces;
 import io.cucumber.java.es.Y;
 import org.testng.Assert;
@@ -9,13 +10,14 @@ import org.testng.Assert;
 public class PlaylistSteps {
     private static final String PLAYLIST_NAME = "Playlist QA";
     private static final String VIDEO_REFERENCE = "newpipe";
+    LivePage livePage = new LivePage();
+    VideoPlayerPage videoPlayerPage = new VideoPlayerPage();
+    PlaylistPage playlistPage = new PlaylistPage();
 
-    private final LivePage livePage = new LivePage();
-    private final PlaylistPage playlistPage = new PlaylistPage();
 
     @Entonces("el usuario puede agregar el video a su lista de reproducción")
     public void addVideoToPlaylist() {
-        livePage.openFirstResultMoreOptions();
+        videoPlayerPage.clickPlaylistButton();
         playlistPage.addFirstResultToPlaylist(PLAYLIST_NAME);
     }
 
@@ -29,6 +31,6 @@ public class PlaylistSteps {
     }
 
 
-    // - crearPlaylistDesdeCero()
+
 }
 
