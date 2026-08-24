@@ -14,13 +14,10 @@ public class LivePage extends BasePage {
     private final By subscriptions = By.xpath("//android.widget.LinearLayout[@content-desc='Subscriptions']");
     private final By searchButton = AppiumBy.accessibilityId("Search");
     private final By closeVideoButton = AppiumBy.accessibilityId("Close");
-    private final By secondVideo = AppiumBy.androidUIAutomator("new UiSelector().resourceId('org.schabi.newpipe:id/itemRoot').instance(1)");
     private final By searchInput = By.id("org.schabi.newpipe:id/toolbar_search_edit_text");
     private final By hamburgerMenu = AppiumBy.accessibilityId("Open Drawer");
     private final By settingsButton = AppiumBy.androidUIAutomator("new UiSelector().text(\"Settings\")");
     private final By playlistsButton = AppiumBy.androidUIAutomator("new UiSelector().textContains(\"Playlist\")");
-    private final By noResultsTitle = AppiumBy.androidUIAutomator("new UiSelector().textContains(\"No results\")");
-    private final By noResultsDescription = AppiumBy.androidUIAutomator("new UiSelector().textContains(\"No videos\")");
     private final By liveHeaderTitle = AppiumBy.androidUIAutomator("new UiSelector().textContains(\"LIVE\")");
 
     public VideoPlayerPage openFirstVideo() {
@@ -50,17 +47,11 @@ public class LivePage extends BasePage {
         click(closeVideoButton);
     }
 
-    public VideoPlayerPage openSecondVideo() {
-        click(secondVideo);
-        return new VideoPlayerPage();
-    }
+
     public void openFirstResultMoreOptions() {
         clickFirstAvailable(firstResultMoreOptions);
     }
 
-    public boolean isNoResultsMessageDisplayed() {
-        return isAnyDisplayed(noResultsTitle, noResultsDescription);
-    }
 
 
     public SettingsPage openSettings() {

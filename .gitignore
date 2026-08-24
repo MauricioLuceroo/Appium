@@ -1,42 +1,42 @@
-# Maven
+# Build artifacts
 target/
 *.jar
 *.war
 *.ear
 
-# IDE
+# IDE and editor
 .idea/
+.vscode/
 *.iml
 .classpath
 .project
 .settings/
-.vscode/
-.DS_Store
 
 # Logs
 *.log
 logs/
 appium.log
-
-# Appium & Android
-screenshots/
-videos/
-node_modules/
-
-# Test Reports (generados en CI/CD)
-allure-results/
-allure-report/
-test-results/
-
-# Emulator
-.android/
 emulator.log
 
-# OS
+# Appium and test evidence
+screenshots/
+videos/
+test-results/
+allure-results/
+allure-report/
+ui.xml
+
+# Local Android cache
+.android/
+
+# Node (si se usa Appium por npm)
+node_modules/
+
+# OS files
 .DS_Store
 Thumbs.db
 
-# Temporal
+# Temp files
 *.tmp
 *.temp
 ~*

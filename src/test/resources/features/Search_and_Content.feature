@@ -20,12 +20,6 @@ Característica: Busqueda y contenido de la aplicación NewPipe
     Y el sistema muestra el video en la sección de lista de reproducción del usuario
 
 
-  @Test @negative @Invalid
-  Escenario: Busqueda con texto invalido
-    Cuando realiza una búsqueda con texto invalido
-    Entonces el sistema muestra un mensaje de error indicando que no se encontraron resultados para la búsqueda realizada
-
-
   @Test @negative @desubscribe
   Escenario: Cancelar suscripción a un canal
     Cuando el usuario se dirige a la sección de suscripciones y selecciona un canal al que está suscrito

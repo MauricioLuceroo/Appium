@@ -3,6 +3,9 @@ package com.qaappium.stepdefinitions;
 import com.qaappium.pages.LivePage;
 import com.qaappium.pages.PlaylistPage;
 import com.qaappium.pages.VideoPlayerPage;
+import com.qaappium.utils.DriverManager;
+import io.appium.java_client.android.nativekey.AndroidKey;
+import io.appium.java_client.android.nativekey.KeyEvent;
 import io.cucumber.java.es.Entonces;
 import io.cucumber.java.es.Y;
 import org.testng.Assert;
@@ -17,12 +20,12 @@ public class PlaylistSteps {
 
     @Entonces("el usuario puede agregar el video a su lista de reproducción")
     public void addVideoToPlaylist() {
-        videoPlayerPage.clickPlaylistButton();
-        playlistPage.addFirstResultToPlaylist(PLAYLIST_NAME);
+        videoPlayerPage.addVideoToPlaylist(PLAYLIST_NAME);
     }
 
     @Y("el sistema muestra el video en la sección de lista de reproducción del usuario")
     public void verifyVideoInPlaylist() {
+        DriverManager.getDriver().pressKey(new KeyEvent(AndroidKey.BACK));
         livePage.openPlaylists();
         Assert.assertTrue(
             playlistPage.isVideoVisibleInPlaylist(VIDEO_REFERENCE) || playlistPage.isVideoVisibleInPlaylist(PLAYLIST_NAME),
@@ -33,4 +36,3 @@ public class PlaylistSteps {
 
 
 }
-

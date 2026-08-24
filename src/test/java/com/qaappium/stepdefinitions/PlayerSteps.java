@@ -2,6 +2,14 @@ package com.qaappium.stepdefinitions;
 
 import com.qaappium.pages.LivePage;
 import com.qaappium.pages.VideoPlayerPage;
+import com.qaappium.utils.DriverManager;
+
+import io.appium.java_client.android.nativekey.AndroidKey;
+import io.appium.java_client.android.nativekey.KeyEvent;
+import org.openqa.selenium.TimeoutException;
+import org.openqa.selenium.support.ui.WebDriverWait;
+
+import java.time.Duration;
 
 import io.cucumber.java.es.Cuando;
 import io.cucumber.java.es.Entonces;
@@ -14,19 +22,37 @@ public class PlayerSteps {
     public void openFirstVideo() {
         new LivePage().openFirstVideo();
     }
-    @Entonces("puede reproducir el video encontrado")
-    public void openVideo() {
-        new LivePage().openFirstVideo();
-    }
-
     @Y("rota la pantalla a horizontal y vuelve a vertical")
     public void rotateVideoAndReturnToPortrait() {
         new VideoPlayerPage().rotateLandscapeAndBackToPortrait();
     }
+    @Entonces("pude reproducir el video en modo ventana")
+    public void playVideoInWindowedMode() {
+        new VideoPlayerPage().clickVideoWindowsButton();
+    }
+
+    @Y("salir de la aplicación con el video reproduciéndose en segundo plano")
+    public void backgroundVideoPlayback() {
+        String appPackage = String.valueOf(DriverManager.getDriver().getCurrentPackage());
+
+        // Pulsa Home para mandar la app a segundo plano.
+        DriverManager.getDriver().pressKey(new KeyEvent(AndroidKey.HOME));
+
+        try {
+            new WebDriverWait(DriverManager.getDriver(), Duration.ofSeconds(5))
+                .until(d -> !appPackage.equals(String.valueOf(DriverManager.getDriver().getCurrentPackage())));
+        } catch (TimeoutException e) {
+            throw new AssertionError("No se pudo enviar la app a segundo plano ni mantener el modo ventana.", e);
+        }
+    }
+
 
     @Y("puede cambiar la velocidad de reproducción del video")
     public void changeVideoPlaybackSpeed() {
-        new VideoPlayerPage().changePlaybackSpeedToFastMode();
+        VideoPlayerPage videoPlayerPage = new VideoPlayerPage();
+        videoPlayerPage.changePlaybackSpeedToDefaultMode();
+        videoPlayerPage.changePlaybackSpeedToFastMode();
+        videoPlayerPage.changePlaybackSpeedToDefaultMode();
     }
 
 }
