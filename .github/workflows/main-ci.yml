@@ -44,7 +44,7 @@ jobs:
       - name: Install Appium
         run: |
           npm install -g appium appium-doctor
-            appium driver install uiautomator2
+          appium driver install uiautomator2
           appium --version
           appium-doctor --android || true
 
@@ -60,7 +60,6 @@ jobs:
           disk-size: 2048M
           avd-name: Appium-Test-AVD
           script: |
-            # Esperar a que el emulador esté completamente listo
             adb wait-for-device
             adb shell getprop sys.boot_completed
             while [ "$(adb shell getprop sys.boot_completed)" != "1" ]; do
@@ -68,71 +67,64 @@ jobs:
               sleep 2
             done
             echo "✅ Emulador listo"
+            echo "=== Dispositivos conectados ==="
+            adb devices
+            echo "=== Versión del sistema ==="
+            adb shell getprop ro.build.version.release
+            echo "=== Información del modelo ==="
+            adb shell getprop ro.product.model
 
-      - name: Start Appium Server
-        run: |
-          echo "Starting Appium Server..."
-          nohup appium --log-level ${{ env.APPIUM_LOG_LEVEL }} \
-            --address ${{ env.APPIUM_HOST }} \
-            --port ${{ env.APPIUM_PORT }} \
-            > appium.log 2>&1 &
+            python3 - <<'PY'
+            import json
+            import pathlib
+            import urllib.request
 
-          sleep 10
+            api_url = 'https://api.github.com/repos/TeamNewPipe/NewPipe/releases/latest'
+            req = urllib.request.Request(api_url, headers={'User-Agent': 'Mozilla/5.0'})
+            with urllib.request.urlopen(req) as response:
+                release = json.load(response)
 
-          echo "Checking Appium Server status..."
-          for i in {1..15}; do
-            if curl -f http://${{ env.APPIUM_HOST }}:${{ env.APPIUM_PORT }}/status 2>/dev/null; then
-              echo "✅ Appium Server started successfully"
-              exit 0
+            assets = [a for a in release.get('assets', []) if a.get('name', '').endswith('.apk')]
+            if not assets:
+                raise SystemExit('No se encontró un APK en la última release de NewPipe')
+
+            apk_url = assets[0]['browser_download_url']
+            out = pathlib.Path('src/test/resources/apps/NewPipe.apk')
+            out.parent.mkdir(parents=True, exist_ok=True)
+            urllib.request.urlretrieve(apk_url, out)
+            print(f'APK descargado en: {out}')
+            PY
+
+            echo "Starting Appium Server..."
+            nohup appium --log-level ${{ env.APPIUM_LOG_LEVEL }} \
+              --address ${{ env.APPIUM_HOST }} \
+              --port ${{ env.APPIUM_PORT }} \
+              > appium.log 2>&1 &
+
+            sleep 10
+
+            echo "Checking Appium Server status..."
+            for i in {1..15}; do
+              if curl -f http://${{ env.APPIUM_HOST }}:${{ env.APPIUM_PORT }}/status 2>/dev/null; then
+                echo "✅ Appium Server started successfully"
+                break
+              fi
+              echo "Intento $i/15: Esperando a que Appium esté listo..."
+              sleep 2
+            done
+
+            if ! curl -f http://${{ env.APPIUM_HOST }}:${{ env.APPIUM_PORT }}/status 2>/dev/null; then
+              echo "❌ Appium Server no respondió"
+              cat appium.log
+              exit 1
             fi
-            echo "Intento $i/15: Esperando a que Appium esté listo..."
-            sleep 2
-          done
 
-          echo "❌ Appium Server no respondió"
-          cat appium.log
-          exit 1
-
-      - name: Display Device Info
-        run: |
-          echo "=== Dispositivos conectados ==="
-          adb devices
-          echo "=== Versión del sistema ==="
-          adb shell getprop ro.build.version.release
-          echo "=== Información del modelo ==="
-          adb shell getprop ro.product.model
-
-      - name: Download NewPipe APK
-        run: |
-          python3 - <<'PY'
-          import json
-          import pathlib
-          import urllib.request
-
-          api_url = 'https://api.github.com/repos/TeamNewPipe/NewPipe/releases/latest'
-          req = urllib.request.Request(api_url, headers={'User-Agent': 'Mozilla/5.0'})
-          with urllib.request.urlopen(req) as response:
-              release = json.load(response)
-
-          assets = [a for a in release.get('assets', []) if a.get('name', '').endswith('.apk')]
-          if not assets:
-              raise SystemExit('No se encontró un APK en la última release de NewPipe')
-
-          apk_url = assets[0]['browser_download_url']
-          out = pathlib.Path('src/test/resources/apps/NewPipe.apk')
-          out.parent.mkdir(parents=True, exist_ok=True)
-          urllib.request.urlretrieve(apk_url, out)
-          print(f'APK descargado en: {out}')
-          PY
-
-      - name: Run Maven Tests
-        run: |
-          echo "Starting test execution..."
-          mvn clean test \
-            -Dmaven.test.failure.ignore=false \
-            -Dorg.slf4j.simpleLogger.defaultLogLevel=info \
-            --batch-mode \
-            --show-version
+            echo "Starting test execution..."
+            mvn clean test \
+              -Dmaven.test.failure.ignore=false \
+              -Dorg.slf4j.simpleLogger.defaultLogLevel=info \
+              --batch-mode \
+              --show-version
 
       - name: Parse Test Results
         if: always()
@@ -163,7 +155,7 @@ jobs:
         with:
           name: Test Results (macOS)
           path: 'target/surefire-reports/TEST-*.xml'
-          reporter: 'java-testng'
+          reporter: 'java-junit'
           fail-on-error: false
           max-annotations: 10
 
