@@ -5,9 +5,6 @@ on:
     branches: [ main, develop, 'release/**' ]
   pull_request:
     branches: [ main, develop ]
-  schedule:
-    # Ejecutar tests diariamente a las 8 AM UTC
-    - cron: '0 8 * * *'
   workflow_dispatch:
 
 
@@ -39,7 +36,6 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: '18'
-          cache: npm
 
       - name: Install Appium
         run: |
@@ -60,12 +56,24 @@ jobs:
           disk-size: 2048M
           avd-name: Appium-Test-AVD
           script: |
+            set -euo pipefail
+
             adb wait-for-device
-            adb shell getprop sys.boot_completed
-            while [ "$(adb shell getprop sys.boot_completed)" != "1" ]; do
+
+            BOOT_COMPLETED="$(adb shell getprop sys.boot_completed | tr -d '\r')"
+            ATTEMPT=0
+            until [ "$BOOT_COMPLETED" = "1" ]; do
+              ATTEMPT=$((ATTEMPT + 1))
+              if [ "$ATTEMPT" -ge 90 ]; then
+                echo "❌ El emulador no terminó de iniciar a tiempo"
+                adb shell getprop sys.boot_completed || true
+                exit 1
+              fi
               echo "Esperando a que el emulador termine de iniciar..."
               sleep 2
+              BOOT_COMPLETED="$(adb shell getprop sys.boot_completed | tr -d '\r')"
             done
+
             echo "✅ Emulador listo"
             echo "=== Dispositivos conectados ==="
             adb devices
